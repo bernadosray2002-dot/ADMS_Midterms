@@ -1,0 +1,335 @@
+Ray Bernados
+ADMS Midterm
+
+CREATE TABLE users (
+    user_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE posts (
+    post_id SERIAL PRIMARY KEY,
+    author_id INTEGER REFERENCES users(user_id),
+    content TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE followers (
+    follower_id INTEGER REFERENCES users(user_id),
+    followed_user_id INTEGER REFERENCES users(user_id),
+    followed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (follower_id, followed_user_id)
+);
+
+CREATE TABLE likes (
+    liker_id INTEGER REFERENCES users(user_id),
+    liked_post_id INTEGER REFERENCES posts(post_id),
+    liked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (liker_id, liked_post_id)
+);
+
+CREATE TABLE comments (
+    comment_id SERIAL PRIMARY KEY,
+    post_id INTEGER REFERENCES posts(post_id),
+    commenter_id INTEGER REFERENCES users(user_id),
+    comment_text TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE OR REPLACE PROCEDURE create_user(
+    new_name VARCHAR(100),
+    new_email VARCHAR(255),
+    new_password TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO users (name, email, password)
+    VALUES (new_name, new_email, new_password);
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE update_user(
+    target_user_id INTEGER,
+    updated_name VARCHAR(100),
+    updated_email VARCHAR(255)
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    UPDATE users
+    SET name = updated_name, email = updated_email
+    WHERE user_id = target_user_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE delete_user(target_user_id INTEGER)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    DELETE FROM users WHERE user_id = target_user_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE create_post(
+    author_id INTEGER,
+    post_content TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO posts (author_id, content)
+    VALUES (author_id, post_content);
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE update_post(
+    target_post_id INTEGER,
+    updated_content TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    UPDATE posts
+    SET content = updated_content
+    WHERE post_id = target_post_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE delete_post(target_post_id INTEGER)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    DELETE FROM posts WHERE post_id = target_post_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE follow_user(
+    follower_user_id INTEGER,
+    followed_user_id INTEGER
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO followers (follower_id, followed_user_id)
+    VALUES (follower_user_id, followed_user_id);
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE unfollow_user(
+    follower_user_id INTEGER,
+    followed_user_id INTEGER
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    DELETE FROM followers
+    WHERE follower_id = follower_user_id AND followed_user_id = followed_user_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE like_post(
+    liker_user_id INTEGER,
+    target_post_id INTEGER
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO likes (liker_id, liked_post_id)
+    VALUES (liker_user_id, target_post_id);
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE unlike_post(
+    liker_user_id INTEGER,
+    target_post_id INTEGER
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    DELETE FROM likes
+    WHERE liker_id = liker_user_id AND liked_post_id = target_post_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE create_comment(
+    target_post_id INTEGER,
+    commenter_user_id INTEGER,
+    comment_text TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO comments (post_id, commenter_id, comment_text)
+    VALUES (target_post_id, commenter_user_id, comment_text);
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE update_comment(
+    target_comment_id INTEGER,
+    updated_comment_text TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    UPDATE comments
+    SET comment_text = updated_comment_text
+    WHERE comment_id = target_comment_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE delete_comment(
+    target_comment_id INTEGER
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    DELETE FROM comments
+    WHERE comment_id = target_comment_id;
+END;
+$$;
+
+
+CREATE OR REPLACE PROCEDURE create_user(
+    _name VARCHAR(100),
+    _email VARCHAR(255),
+    _password TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO users (name, email, password)
+    VALUES (_name, _email, _password);
+END;
+$$;
+
+
+CREATE OR REPLACE PROCEDURE update_user(
+    _user_id INTEGER,
+    _name VARCHAR(100),
+    _email VARCHAR(255)
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    UPDATE users SET name = _name, email = _email WHERE user_id = _user_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE delete_user(_user_id INTEGER)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    DELETE FROM users WHERE user_id = _user_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE create_post(
+    _user_id INTEGER,
+    _content TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO posts (user_id, content) VALUES (_user_id, _content);
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE update_post(
+    _post_id INTEGER,
+    _content TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    UPDATE posts SET content = _content WHERE post_id = _post_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE delete_post(_post_id INTEGER)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    DELETE FROM posts WHERE post_id = _post_id;
+END;
+$$;
+
+
+CREATE OR REPLACE PROCEDURE follow_user(
+    _follower_id INTEGER,
+    _followed_id INTEGER
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO followers (follower_id, followed_id) VALUES (_follower_id, _followed_id);
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE unfollow_user(
+    _follower_id INTEGER,
+    _followed_id INTEGER
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    DELETE FROM followers WHERE follower_id = _follower_id AND followed_id = _followed_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE like_post(
+    _user_id INTEGER,
+    _post_id INTEGER
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO likes (user_id, post_id) VALUES (_user_id, _post_id);
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE unlike_post(
+    _user_id INTEGER,
+    _post_id INTEGER
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    DELETE FROM likes WHERE user_id = _user_id AND post_id = _post_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE create_comment(
+    _post_id INTEGER,
+    _user_id INTEGER,
+    _content TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO comments (post_id, user_id, content) VALUES (_post_id, _user_id, _content);
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE update_comment(
+    _comment_id INTEGER,
+    _content TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    UPDATE comments SET content = _content WHERE comment_id = _comment_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE delete_comment(
+    _comment_id INTEGER
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    DELETE FROM comments WHERE comment_id = _comment_id;
+END;
+$$;
